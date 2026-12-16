@@ -6,7 +6,7 @@ from app import models as m
 from app import operations as op
 from app import schemas as s
 from app.db import get_db
-from app.presenters import order_out
+from app.presenters import column_values, order_out
 from app.routers.vehicles import own_vehicle
 from app.security import (
     advisor_only,
@@ -32,20 +32,44 @@ def list_orders(
     user=Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    query = op.visible_orders(db, user)
+    query = (
+        op.visible_orders(db, user)
+        .join(
+            m.Vehicle,
+            m.WorkOrder.vehicle_id == m.Vehicle.id,
+        )
+        .join(m.User, m.WorkOrder.customer_id == m.User.id)
+    )
     if status:
         query = query.filter(m.WorkOrder.status == status)
     if mechanic_id is not None:
         query = query.filter(m.WorkOrder.mechanic_id == mechanic_id)
     if q:
-        query = query.join(m.Vehicle, m.WorkOrder.vehicle_id == m.Vehicle.id).filter(
+        query = query.filter(
             or_(
                 m.WorkOrder.complaint.ilike(f"%{q}%"),
                 m.Vehicle.registration_number.ilike(f"%{q}%"),
                 m.Vehicle.brand.ilike(f"%{q}%"),
             )
         )
-    return query.order_by(m.WorkOrder.id.desc()).offset(offset).limit(limit).all()
+    rows = (
+        query.with_entities(m.WorkOrder, m.Vehicle, m.User)
+        .order_by(m.WorkOrder.id.desc())
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
+    return [
+        s.OrderSummary.model_validate(
+            {
+                **column_values(order),
+                "customer_name": customer.full_name,
+                "vehicle_label": f"{vehicle.brand} {vehicle.model}",
+                "registration_number": vehicle.registration_number,
+            }
+        )
+        for order, vehicle, customer in rows
+    ]
 
 
 @router.post("/orders", response_model=s.OrderOut, status_code=201)

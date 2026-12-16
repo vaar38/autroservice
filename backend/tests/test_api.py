@@ -868,3 +868,12 @@ def test_expired_and_forged_tokens(client):
             ).status_code
             == 401
         )
+
+
+def test_order_list_identifies_customer_and_vehicle(client, headers):
+    order = requested(client, headers)
+    rows = call(client, headers, "advisor", "GET", "/staff/orders")
+    assert rows[0]["id"] == order["id"]
+    assert rows[0]["customer_name"] == "User 1"
+    assert rows[0]["vehicle_label"] == "Kia Rio"
+    assert rows[0]["registration_number"] == "A123AA"

@@ -15,3 +15,9 @@ dist/
 *.log
 .idea/
 .vscode/
+
+frontend/test-results/
+
+frontend/playwright-report/
+
+frontend/.ui-test-schema.json

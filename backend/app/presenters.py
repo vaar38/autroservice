@@ -65,6 +65,12 @@ def order_out(db, order, user):
     return s.OrderOut.model_validate(
         {
             **column_values(order),
+            "customer_name": db.get(m.User, order.customer_id).full_name,
+            "vehicle_label": (
+                f"{db.get(m.Vehicle, order.vehicle_id).brand} "
+                f"{db.get(m.Vehicle, order.vehicle_id).model}"
+            ),
+            "registration_number": db.get(m.Vehicle, order.vehicle_id).registration_number,
             "has_photo": bool(order.inspection_photo_name),
             "customer": user_out(db, db.get(m.User, order.customer_id)),
             "vehicle": db.get(m.Vehicle, order.vehicle_id),

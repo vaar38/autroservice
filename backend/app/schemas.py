@@ -349,6 +349,9 @@ class PaymentOut(Output):
 
 
 class OrderSummary(Output):
+    customer_name: str | None = None
+    vehicle_label: str | None = None
+    registration_number: str | None = None
     id: int
     customer_id: int
     vehicle_id: int
