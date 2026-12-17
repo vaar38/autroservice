@@ -2177,22 +2177,18 @@ tr:last-child td {
   align-items: center;
 }
 .public-hero h1 {
-  font-size: clamp(45px, 4.7vw, 69px);
+  font-size: clamp(30px, 3.2vw, 46px);
   line-height: 1.09;
   font-weight: 500;
-  letter-spacing: -2.7px;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
   margin: 21px 0 24px;
   color: #345638;
 }
 .public-hero h1 em {
+  display: block;
   font-style: normal;
   color: #667152;
-}
-.public-hero > div > p {
-  color: #667454;
-  font-size: 13px;
-  line-height: 1.9;
-  margin-bottom: 29px;
 }
 .public-hero .button {
   padding: 15px 20px;
@@ -2602,9 +2598,6 @@ tr:last-child td {
     padding: 55px 30px 65px;
     gap: 25px;
   }
-  .public-hero h1 {
-    font-size: 50px;
-  }
   .public-header {
     padding: 0 30px;
   }
@@ -2869,11 +2862,7 @@ tr:last-child td {
     gap: 32px;
   }
   .public-hero h1 {
-    font-size: 51px;
-    letter-spacing: -2px;
-  }
-  .public-hero > div > p {
-    font-size: 12px;
+    font-size: clamp(26px, 7.6vw, 40px);
   }
   .public-visual {
     min-height: 260px;
@@ -3219,9 +3208,6 @@ tr:last-child td {
   }
   .stat-card:has(.report-stat-value) > div > span {
     max-width: 140px;
-  }
-  .public-hero h1 {
-    font-size: 48px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

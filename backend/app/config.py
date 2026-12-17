@@ -2,11 +2,22 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
+from sqlalchemy import URL
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 load_dotenv(BACKEND_DIR / ".env")
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "")
+if not DATABASE_URL and os.environ.get("DB_HOST"):
+    DATABASE_URL = URL.create(
+        "postgresql+psycopg",
+        username=os.environ.get("DB_USER", "autoservice"),
+        password=os.environ.get("DB_PASSWORD", ""),
+        host=os.environ["DB_HOST"],
+        port=int(os.environ.get("DB_PORT", "5432")),
+        database=os.environ.get("DB_NAME", "autoservice"),
+    ).render_as_string(hide_password=False)
+
 SECRET_KEY = os.environ.get("SECRET_KEY", "")
 if not DATABASE_URL.startswith("postgresql+psycopg://"):
     raise RuntimeError("Укажите DATABASE_URL для PostgreSQL в backend/.env")

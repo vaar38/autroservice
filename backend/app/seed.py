@@ -121,11 +121,19 @@ def main():
     group.add_argument(
         "--demo", action="store_true", help="Локальные демонстрационные аккаунты и каталог"
     )
+    group.add_argument(
+        "--showcase", action="store_true", help="Демонстрационный автосервис с историей заказов"
+    )
     group.add_argument("--admin-email", help="Email первого администратора")
     parser.add_argument("--name", default="Администратор")
     args = parser.parse_args()
     with SessionLocal() as db:
-        if args.demo:
+        if args.showcase:
+            from app.showcase import populate_showcase
+
+            created = populate_showcase(db)
+            print(f"Добавлено заказ-нарядов: {created}")
+        elif args.demo:
             demo(db)
         else:
             password = os.environ.get("ADMIN_PASSWORD") or getpass(
@@ -134,7 +142,7 @@ def main():
             ensure_user(db, args.admin_email.lower(), args.name, "admin", password)
         db.commit()
     print("Готово. Повторный запуск сохраняет существующие пароли, каталог и остатки.")
-    if args.demo:
+    if args.demo or args.showcase:
         print("Локальные аккаунты: admin/advisor/mechanic/customer@example.com")
         print(f"Пароль новых демоаккаунтов: {DEMO_PASSWORD}")
 
